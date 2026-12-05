@@ -8,6 +8,7 @@ __pycache__/
 prototype/4b413/build/*
 !prototype/4b413/build/payload_meta.h
 **/build-*/
+!/build-baseline/
 *.o
 *.a
 *.elf
