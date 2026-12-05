@@ -1,0 +1,21 @@
+VitaTailnetResidentDiag:
+  attributes: 0
+  version:
+    major: 0
+    minor: 1
+  main:
+    start: module_start
+    stop: module_stop
+  libraries:
+    SceVitaTailnetResidentDiag:
+      syscall: true
+      functions:
+        - vtDynamicStart
+        - vtDynamicService
+        - vtDynamicAdvance
+        - vtDynamicHeartbeat
+        - vtDynamicPhase
+        - vtDynamicResult
+        - vt41Bind
+        - vt41Exchange
+        - vt41Close

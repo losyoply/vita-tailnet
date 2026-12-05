@@ -1,0 +1,5 @@
+#include <assert.h>
+#include <stdio.h>
+#include "correlate.h"
+static void name(Buffer *b,unsigned i,const char *s){uint8_t *p=b->data+i*STRIDE;memset(p,0,STRIDE);memcpy(p,s,strlen(s)+1);}
+int main(void){Buffer a,b;prepare(&a);prepare(&b);name(&a,0,"lo0");name(&a,1,"wlan0");name(&a,2,"unknown");name(&b,0,"wlan0");name(&b,1,"other0");name(&b,2,"lo0");name(&b,3,"unknown");assert(added_other0(&a,3,&b,4)==1);assert(!stable_names(&a,3,&b,4));assert(stable_names(&a,3,&a,3));assert(added_other0(&a,3,&b,3)<0);assert(added_other0(&a,-1,&b,4)<0);assert(added_other0(&a,3,&b,17)<0);name(&b,3,"lo0");assert(added_other0(&a,3,&b,4)<0);name(&b,3,"foreign");assert(added_other0(&a,3,&b,4)<0);name(&b,3,"unknown");b.after[0]=0;assert(added_other0(&a,3,&b,4)<0);prepare(&b);name(&b,0,"other0");uint8_t mac[6]={2,0x56,0x54,0x10,1,1};assert(unique_mac(row(&b,0),mac)<0);for(unsigned i=16;i+6<=STRIDE;i++){name(&b,0,"other0");memcpy(b.data+i,mac,6);assert(unique_mac(row(&b,0),mac)==(int)i);}memcpy(b.data+16,mac,6);assert(unique_mac(row(&b,0),mac)<0);puts("correlation: reordered records, invalid counts, lost/duplicate names, canary, unique MAC bounds passed");}

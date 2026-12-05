@@ -1,0 +1,16 @@
+CORE := ../../../build-baseline/turbo/core
+LIB := $(CORE)/build/vita/libtncore.a
+CC := arm-vita-eabi-gcc
+AR := arm-vita-eabi-ar
+FLAGS := -std=gnu99 -O2 -Wall -Wextra -Werror -fstack-usage -DTN_SHIM_VITA -include $(CORE)/include/tn_shim.h -I$(CORE)/include -I$(CORE)/shim/include -I$(CORE)/../third_party/openbsd/sys
+OBJS := $(addprefix arm-build/,config.o manager.o multip_peer.o wire.o)
+STUBS := -lSceThreadmgrForDriver_stub -lSceSblSsMgrForDriver_stub -lSceRtcForDriver_stub -lSceSysclibForDriver_stub -lSceDebugForDriver_stub
+.PHONY: all
+all: arm-build/libvtcore.a arm-build/arm-linkcheck.elf
+arm-build/%.o: %.c multip_peer.h manager.h config.h
+	mkdir -p arm-build
+	$(CC) $(FLAGS) -c $< -o $@
+arm-build/libvtcore.a: $(OBJS)
+	$(AR) rcs $@ $^
+arm-build/arm-linkcheck.elf: arm-build/arm-linkcheck.o arm-build/libvtcore.a $(LIB)
+	$(CC) -nostartfiles -nostdlib -Wl,-q -Wl,-e,module_start $^ $(STUBS) -lgcc -o $@

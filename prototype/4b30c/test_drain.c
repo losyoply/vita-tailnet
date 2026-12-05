@@ -1,0 +1,4 @@
+#include "drain.h"
+#include <assert.h>
+#include <stdio.h>
+int main(void){V41Snapshot s={.rx={55,66},.tx={44,77},.offered={10,20},.injected={20,10},.empty=1};for(unsigned j=0;j<100;j++){V41Drain d={0};for(unsigned i=0;i<300;i++)assert(!vd_poll(&d,i,1,1,0,1,&s,1,0));int ready=0;for(unsigned i=300;i<600;i++){int r=vd_poll(&d,i,1,1,1,i%7!=0,&s,1,0);assert(r>=0);if(r==1){assert(i%7!=0&&i>=550);ready=1;}}assert(ready);s.rx[1]++;assert(!vd_poll(&d,600,1,1,1,1,&s,1,0));assert(!vd_poll(&d,650,1,1,1,1,&s,0,0));assert(!vd_poll(&d,700,1,1,1,1,&s,1,0));assert(!vd_poll(&d,950,1,1,1,1,&s,1,0));assert(vd_poll(&d,951,1,1,0,1,&s,1,0)==-1);d=(V41Drain){0};assert(!vd_poll(&d,0,1,1,0,1,&s,1,0));assert(vd_poll(&d,30000,1,1,0,1,&s,1,0)==-1);d=(V41Drain){0};assert(!vd_poll(&d,0,1,1,1,1,&s,1,0));assert(vd_poll(&d,15000,1,1,1,0,&s,1,0)==-1);}puts("PASS 100 two-peer drain trials, busy/stale snapshots, late B traffic, missing peer evidence and timeout rejection");return 0;}

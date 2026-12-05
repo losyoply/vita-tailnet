@@ -1,0 +1,5 @@
+#include <assert.h>
+#include <stdio.h>
+#include "route-read.h"
+static void fixture(uint8_t *p){memset(p,0,RCAP);p[0]=92;p[2]=3;p[3]=4;p[4]=5;put32(p+8,1);put32(p+12,16);put32(p+16,123);put32(p+20,7);p[76]=16;p[77]=18;p[78]=5;p[81]=5;memcpy(p+84,"wlan0",5);}
+int main(void){uint8_t p[RCAP];RouteObs a={0},b={0};assert(request(p,1,1)==92&&p[3]==4&&p[80]==127&&p[83]==1);assert(request(p,0,1)==108&&p[3]==4&&p[12]==0x35);fixture(p);assert(parse_reply(p,92,7,"wlan0",&a)==1&&a.index==5&&a.name_match&&a.link_index==5);b=a;assert(corroborated(&a,&b));b.index=6;assert(!corroborated(&a,&b));for(unsigned i=0;i<92;i++)assert(parse_reply(p,i,7,"wlan0",&b)<=0);assert(!parse_reply(p,92,8,"wlan0",&b));p[24]=1;assert(parse_reply(p,92,7,"wlan0",&b)==-1);fixture(p);p[81]=255;assert(parse_reply(p,92,7,"wlan0",&b)==-2);fixture(p);p[76]=0;assert(parse_reply(p,92,7,"wlan0",&b)==-2);fixture(p);p[78]=6;assert(parse_reply(p,92,7,"wlan0",&b)==1&&!corroborated(&b,&b));puts("route parser: GET only, exact reply, all truncations, errors, mismatch passed");}

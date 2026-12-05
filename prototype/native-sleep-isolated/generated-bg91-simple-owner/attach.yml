@@ -1,0 +1,18 @@
+VitaNativeSleep63:
+  attributes: 0
+  version:
+    major: 0
+    minor: 1
+  main:
+    start: module_start
+    stop: module_stop
+  libraries:
+    VitaNativeSleepEvent63:
+      syscall: true
+      functions:
+        - vtNativeSleepEvent
+        - vtPilot69
+    VitaNativeOwnerKernel:
+      syscall: false
+      functions:
+        - vtNativeReleaseOwner

@@ -1,0 +1,16 @@
+[package]
+name = "vt-config-probe"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+[dependencies]
+ts-control = { path = "../ts-control" }
+x25519-dalek.workspace = true
+rand_core.workspace = true
+zeroize = "1"
+vt-transport = { path = "../vt-transport" }
+ts-magicsock = { path = "../ts-magicsock" }
+ts-disco = { path = "../ts-disco" }
+ts-derp = { path = "../ts-derp", features = ["host-test-relay"] }
+vita-chan = { path = "../vita-chan" }

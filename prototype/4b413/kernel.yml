@@ -1,0 +1,46 @@
+VitaTailnetResidentDiag:
+  attributes: 0
+  version:
+    major: 0
+    minor: 1
+  main:
+    start: module_start
+    stop: module_stop
+  libraries:
+    SceVitaTailnetResidentDiag:
+      syscall: true
+      functions:
+        - vtDynamicStart
+        - vtDynamicService
+        - vtDynamicAdvance
+        - vtDynamicHeartbeat
+        - vtResumeProbe
+        - vtResumeProbeIo
+        - vtResumeProbeDone
+        - vtResumeChannel
+        - vtDynamicPhase
+        - vtDynamicResult
+        - vtBackgroundStatus
+        - vt41Bind
+        - vt41Exchange
+        - vt41Close
+        - vtBackgroundRequestStop
+        - vtBackgroundShouldStop
+        - vtBackgroundReap
+        - vtBackgroundHandoff
+        - vtBackgroundLaunchState
+        - vtBackgroundRecoveryState
+        - vtBackgroundRecover
+        - vtBackgroundStartDiagnostic
+        - vtBackgroundAuditInfo
+        - vtBackgroundAuditRead
+        - vtBackgroundAuditAck
+    VitaTailnetWakeObserve:
+      syscall: true
+      functions:
+        - vtWakePoll
+        - vtWakeReportV2
+        - vtWakeRead
+        - vtWakeGate
+        - vtWakeIoGate
+        - vtWakeSampleNeeded

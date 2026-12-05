@@ -1,0 +1,6 @@
+#include "pin.h"
+static int stopped(Pin *p){return __atomic_load_n(&p->stop,__ATOMIC_ACQUIRE)!=0;}
+void pin_event(Pin *p,uint32_t pid){if(p&&pid&&pid==__atomic_load_n(&p->pid,__ATOMIC_ACQUIRE))__atomic_store_n(&p->stop,1,__ATOMIC_RELEASE);}
+int pin_check(Pin *p,uint32_t pid){if(!p||!p->active||p->poison||stopped(p)||pid!=p->pid)return ESTALE;uintptr_t obj=0;uint32_t thread=0;int rc=p->op.refer(p->op.ctx,pid,&obj);if(rc)return ESTALE;int ok=obj&&obj==p->object&&!p->op.observe(p->op.ctx,pid,&thread)&&thread==p->thread&&!stopped(p);rc=p->op.release(p->op.ctx,pid);if(rc){p->poison=1;return EIO;}return ok&&!stopped(p)?0:ESTALE;}
+int pin_open(Pin *p,const PinOps *o,uint32_t pid,uint32_t thread){if(!p||!o||!o->refer||!o->release||!o->observe||!pid||!thread||p->attempted||stopped(p))return EINVAL;p->attempted=1;p->op=*o;__atomic_store_n(&p->pid,pid,__ATOMIC_RELEASE);p->thread=thread;if(p->op.refer(p->op.ctx,pid,&p->object))return ESTALE;p->active=1;if(!p->object||pin_check(p,pid)){(void)pin_close(p);return ESTALE;}return 0;}
+int pin_close(Pin *p){if(!p)return EINVAL;__atomic_store_n(&p->stop,1,__ATOMIC_RELEASE);if(p->poison)return EIO;if(!p->active)return 0;int rc=p->op.release(p->op.ctx,p->pid);if(rc){p->poison=1;return EIO;}p->active=0;p->object=0;p->thread=0;return 0;}

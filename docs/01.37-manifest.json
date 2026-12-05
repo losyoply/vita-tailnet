@@ -1,0 +1,54 @@
+{
+  "status": "01.36 owner lifecycle candidate plus bounded startup guard; NOT hardware accepted. Fresh boot needed after interrupted native startup; same matched core. Same-power recovery requires exact OS lifecycle and parked-route proof.",
+  "vpk_sha256": "907e1276435de49cd376489b9244de5f68a5b58a4049acc3d7d32329f5235f5b",
+  "files": {
+    "dummy.dat": {
+      "size": 5,
+      "sha256": "c080ff49bb2fde2e36545644bf7a2a1c19743731d7cafddbd7576aed61bd94b4"
+    },
+    "eboot.bin": {
+      "size": 61220,
+      "sha256": "3507888c1e7d24bcf0c83622cd8a86cf0df1500a5f9a5fec6fc1493e0f958eaf"
+    },
+    "eboot2.bin": {
+      "size": 1361618,
+      "sha256": "1688cb7f0b9b23d1fbebd01656d61128ff4cd8f5f7fa2b3878a2fe8c8f936334"
+    },
+    "sce_sys/icon0.png": {
+      "size": 607,
+      "sha256": "6e912f1fb88c9c87da1058bb2820e9ae74aff6391556819d8d58d28d07204e5b"
+    },
+    "sce_sys/param.sfo": {
+      "size": 1328,
+      "sha256": "05777e439db15da47ac027ad69786fe5a83cfa2ef76f4ae8768c89434fc48c9b"
+    },
+    "sce_sys/param2.sfo": {
+      "size": 1428,
+      "sha256": "1d8c0c62b549945df89237961b585fbd24a54499bba23b6f4d54d0cb962fa970"
+    },
+    "vt_attach_bg91.skprx": {
+      "size": 42293,
+      "sha256": "0a61f59212d07cb7e31dcb55d66405f3a59089588355a7c74010d6139bea6cde"
+    },
+    "vt_dynamic.skprx": {
+      "size": 112026,
+      "sha256": "1e0bd6dd92a2bda0e563881d4055009b35e8a1f2c71f8915969cd0d93c2ea494"
+    },
+    "vt_event_bg91.suprx": {
+      "size": 4428,
+      "sha256": "a8f120afad489db5cb80f9265476a1ba3a6b97e6b888602db01b767c10bc7e61"
+    },
+    "vt_ui_core_api.suprx": {
+      "size": 4526,
+      "sha256": "c6e5bf6ce14e0f33041d547e4bcc8f970405e91669f9a1c46925316854e06878"
+    },
+    "vt_ui_restart_api.suprx": {
+      "size": 4578,
+      "sha256": "f446d9b355f48c5293e8d2a426dcf28b882d0b31f84c0cebee88fc2c0ff21569"
+    },
+    "vt_wake_reporter.suprx": {
+      "size": 8911,
+      "sha256": "f7f40ad371b99671a1001ab5ed1ecc492311f6b92ab4fffc7dc602ecbbcf8c49"
+    }
+  }
+}

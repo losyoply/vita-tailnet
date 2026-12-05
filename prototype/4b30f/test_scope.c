@@ -1,0 +1,17 @@
+#include "kernel-scope.h"
+#include "pin.h"
+#include <assert.h>
+#include <stdio.h>
+typedef struct {unsigned live,foreign,wrong_peer,wrong_default,wrong_loop,idx,reads;int deny;uint32_t thread;uintptr_t obj;unsigned refs,gets,puts,event_in,fail_release;Pin *pin;} Mock;
+static Detail base(Mock *m){return (Detail){.flags=RF_UP|RF_GATEWAY,.pid=7,.ifa=0xc0a83220,.gw=0xc0a83201u+m->wrong_default,.index=2,.link_index=2,.name_match=1,.gw_family=2,.have=RD_DST|RD_MASK|RD_IFA|RD_IFP|RD_GW,.mask_family=2};}
+static int rd(void *v,uint32_t ip,int masked,const char *name,Detail *d){Mock *m=v;(void)masked;(void)name;m->reads++;if(m->deny)return 0;*d=base(m);if(ip&&(m->live||m->foreign)){*d=(Detail){.flags=RF_UP,.pid=7,.dst=MR_NET,.mask=MR_MASK,.ifa=MR_LOCAL,.gw=MR_LOCAL,.index=m->idx,.link_index=m->idx,.name_match=1,.gw_family=2,.have=RD_DST|RD_MASK|RD_IFA|RD_IFP|RD_GW,.mask_family=2};if(m->wrong_peer&&ip==MR_B)d->ifa++;}return 1;}
+static int lp(void *v,Detail *d){Mock *m=v;*d=(Detail){.flags=RF_UP|RF_HOST,.pid=7,.dst=0x7f000001u,.ifa=0x7f000001u,.index=1,.link_index=1,.name_match=1,.have=RD_DST|RD_IFA|RD_IFP};if(m->wrong_loop)d->ifa++;return !m->deny;}
+static int ref(void *v,uint32_t pid,uintptr_t *o){Mock *m=v;assert(pid==42);m->refs++;m->gets++;*o=m->obj;return 0;}
+static int rel(void *v,uint32_t pid){Mock *m=v;assert(pid==42&&m->refs);m->puts++;if(m->fail_release)return EIO;m->refs--;return 0;}
+static int obs(void *v,uint32_t pid,uint32_t *t){Mock *m=v;assert(pid==42);*t=m->thread;if(m->event_in)pin_event(m->pin,pid);return 0;}
+static void pinit(Pin *p,Mock *m){*p=(Pin){0};*m=(Mock){.thread=7,.obj=0x1000,.pin=p};}
+static int openp(Pin *p,Mock *m){PinOps o={m,ref,rel,obs};return pin_open(p,&o,42,7);}
+int main(void){for(unsigned i=0;i<100;i++){KScope s={0};Mock m={.idx=4};unsigned ix=99;assert(!ks_capture(&s,1,rd,lp,&m)&&!ks_preflight(&s,rd,lp,&m));m.foreign=1;assert(ks_preflight(&s,rd,lp,&m)==ESTALE);m.foreign=0;m.live=1;assert(!ks_live(&s,1,rd,lp,&m,&ix)&&ix==4&&s.latched);assert(ks_live(&s,2,rd,lp,&m,&ix)==EACCES&&!ix);m.idx=5;assert(ks_live(&s,1,rd,lp,&m,&ix)==ESTALE&&!ix);m.idx=4;m.wrong_peer=1;assert(ks_live(&s,1,rd,lp,&m,&ix)==ESTALE&&!ix);m.wrong_peer=0;m.wrong_default=1;assert(ks_live(&s,1,rd,lp,&m,&ix)==ESTALE&&!ix);m.wrong_default=0;m.wrong_loop=1;assert(ks_live(&s,1,rd,lp,&m,&ix)==ESTALE&&!ix);m.wrong_loop=0;assert(!ks_live(&s,1,rd,lp,&m,&ix));assert(ks_restored(&s,rd,lp,&m)==ESTALE);m.live=0;assert(!ks_restored(&s,rd,lp,&m));m.deny=1;assert(ks_restored(&s,rd,lp,&m)==ESTALE);s=(KScope){0};m=(Mock){.idx=4,.foreign=1};assert(ks_capture(&s,1,rd,lp,&m)==ESTALE&&!s.captured);
+ Pin p;pinit(&p,&m);assert(!openp(&p,&m)&&m.refs==1);for(unsigned j=0;j<20;j++)assert(!pin_check(&p,42)&&m.refs==1);assert(pin_check(&p,43)==ESTALE);pin_event(&p,99);assert(!pin_check(&p,42));m.obj++;assert(pin_check(&p,42)==ESTALE&&m.refs==1);m.obj--;m.thread++;assert(pin_check(&p,42)==ESTALE);m.thread--;pin_event(&p,42);assert(pin_check(&p,42)==ESTALE&&!pin_close(&p)&&!m.refs&&m.gets==m.puts);assert(openp(&p,&m)==EINVAL);
+ pinit(&p,&m);m.event_in=1;assert(openp(&p,&m)==ESTALE&&!m.refs);pinit(&p,&m);assert(!openp(&p,&m));m.fail_release=1;assert(pin_check(&p,42)==EIO&&p.poison&&pin_close(&p)==EIO);unsigned puts=m.puts;assert(pin_close(&p)==EIO&&m.puts==puts);}
+ puts("PASS 100 kernel route capture/live/restore trials and process object retention/replacement/exit/release fault trials");return 0;}

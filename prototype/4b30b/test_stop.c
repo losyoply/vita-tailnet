@@ -1,0 +1,5 @@
+#include "stop-proof.h"
+#include <assert.h>
+#include <stdio.h>
+static int rc,calls,clears;static int close_ipc(void){calls++;return rc;}static void clear_crypto(void){assert(rc==0);clears++;}
+int main(void){for(unsigned j=0;j<100;j++){VNStop s={0};calls=clears=0;assert(!vns_remove_ok(&s,1,1,1,1));rc=EBUSY;assert(vns_stop(&s,close_ipc,clear_crypto)==EBUSY&&s.requested&&!vns_quiesced(&s)&&!clears);rc=0;assert(vns_stop(&s,close_ipc,clear_crypto)==0&&vns_quiesced(&s)&&calls==2&&clears==1);for(unsigned k=0;k<16;k++)assert(vns_remove_ok(&s,k&1,(k>>1)&1,(k>>2)&1,(k>>3)&1)==(k==15));assert(!vns_remove_ok(&s,-1,1,1,1));assert(vns_stop(&s,close_ipc,clear_crypto)==0&&calls==2&&clears==1);VNStop fault={0};rc=EIO;assert(vns_stop(&fault,close_ipc,clear_crypto)==EIO&&!vns_remove_ok(&fault,1,1,1,1)&&clears==1);rc=0;assert(vns_stop(&fault,close_ipc,clear_crypto)==EIO&&calls==3&&clears==1);}puts("PASS 100 stop/close/clear trials, all cleanup prerequisite combinations, idempotent close, terminal failure latch");return 0;}

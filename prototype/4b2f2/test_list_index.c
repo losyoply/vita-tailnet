@@ -1,0 +1,7 @@
+#include <assert.h>
+#include <stdio.h>
+#include "index-list.h"
+static const uint8_t mac[6]={2,0x56,0x54,0x16,1,1};
+static void entry(Buffer *b,unsigned i,const char *name,unsigned idx){uint8_t *p=b->data+i*STRIDE;memset(p,0,STRIDE);memcpy(p,name,strlen(name)+1);put32(p+0x20,idx);if(!strcmp(name,"other0")){memcpy(p+0x50,mac,6);put32(p+0x58,1500);put32(p+0x5c,1500);}}
+static void fixture(Buffer *a,Buffer *b,Buffer *c){prepare(a);prepare(b);prepare(c);entry(a,0,"lo0",1);entry(a,1,"unknown",2);entry(a,2,"wlan0",3);entry(b,0,"wlan0",3);entry(b,1,"other0",7);entry(b,2,"unknown",2);entry(b,3,"lo0",1);*c=*b;}
+int main(void){Buffer a,b,c;fixture(&a,&b,&c);assert(known_indices(&a,3,1,3));assert(own_index(&a,3,&b,4,&c,4,mac)==7);for(unsigned i=0;i<4;i++){fixture(&a,&b,&c);put32(c.data+i*STRIDE+0x20,0);assert(!own_index(&a,3,&b,4,&c,4,mac));}fixture(&a,&b,&c);put32(c.data+STRIDE+0x20,3);assert(!own_index(&a,3,&b,4,&c,4,mac));fixture(&a,&b,&c);put32(c.data+STRIDE+0x20,8);assert(!own_index(&a,3,&b,4,&c,4,mac));fixture(&a,&b,&c);c.data[STRIDE+0x50]^=1;assert(!own_index(&a,3,&b,4,&c,4,mac));fixture(&a,&b,&c);put32(c.data+STRIDE+0x58,1420);assert(!own_index(&a,3,&b,4,&c,4,mac));fixture(&a,&b,&c);c.after[0]=0;assert(!own_index(&a,3,&b,4,&c,4,mac));fixture(&a,&b,&c);assert(!own_index(&a,3,&b,4,&c,3,mac));assert(!known_indices(&a,3,3,1));puts("list index: reordered records, unique candidate, changed/zero/duplicate index, MAC, MTU, canary and count rejected");}
